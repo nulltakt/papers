@@ -1,0 +1,526 @@
+\documentclass[letterpaper]{article}
+\usepackage[hmargin=1.25in,vmargin=0.8in]{geometry}
+\usepackage{times}
+\usepackage[OT1]{fontenc}
+\usepackage{microtype,amsmath,amssymb,amsthm,booktabs,xcolor}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref,url}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,
+  pdftitle={Recovering Task Information in JEPA},
+  pdfauthor={Nulltakt}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Risk}{\mathcal{R}}
+\DeclareMathOperator{\re}{Re}
+\title{Recovering Task Information in JEPA}
+\author{Nulltakt}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A JEPA encoder can predict its next output while discarding the variable we want to predict. We study two ways to specify which variation matters. On Chen's million-state process, all optima of the two original objectives give $1\%$ next-class accuracy. With the task persistence specified and a balanced 100-level scalar code, we prove that every minimizer of a three-observation residual objective attains the input accuracy of $99\%$. We give a sharp bound for approximate minimizers. For panoramic correspondence, we fit a metric to differences between known matches. On 16 held-out outdoor panoramas, the median angular error of Zhang et al.'s frozen $360^\circ$-JEPA-C encoder falls from $14.81^\circ$ to $8.72^\circ$. Finally, we show why successful prediction alone cannot certify class information. For $k$ equally likely classes and conditionally independent, identically distributed finite observations, the sharp worst-case threshold for identifying Bayes accuracy is $k$ views.
+\end{abstract}
+
+\section{Which variation should prediction preserve?}
+
+When two observations of a street scene agree, the reason could be a shared object, a persistent background or the same camera direction. A joint-embedding predictive architecture \citep{IJEPA} learns representations of both observations. Which part of their agreement should count as success?
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Task & Information supplied & Reference & With intervention\\
+\midrule
+Next class & Persistence and balanced levels & $1\%$ & $99\%$\\
+Ray matching & Training correspondences & $14.81^\circ$ & $8.72^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The first row compares population optima on a fixed process. The second compares median angular errors using the same frozen encoder on the same outdoor images. Lower angular error is better.
+
+\paragraph{A task specified by persistence.}
+In the process of \citet[Theorem~1]{Chen}, background persists slightly longer than the class to be predicted. A scalar code can retain the class perfectly and still lose to a background code under self-prediction. We change the criterion. We specify the persistence of interest and minimize the component of prediction error that is predictable from the current state. The class code then beats a background code with the same marginal distribution. Section~\ref{sec:refresh} gives the selection rule, its tolerance to a misspecified rate and an executable construction.
+
+\paragraph{A task specified by correspondence.}
+For panoramic images, \citet{Zhang360} use known camera rotations to match the same physical ray. We use such matches to learn which feature differences to discount when the rotation is unknown. The encoder and nearest-neighbor search stay fixed. Section~\ref{sec:panorama} compares this metric with ordinary whitening and measures the separate effect of two regularizers.
+
+\paragraph{What an observer can certify.}
+Both comparisons rely on information about the task. Remove it and even the complete two-view objective can give identical answers for two populations in which the same optimal encoder has different consequences for classification. Sections~\ref{sec:jepa}--\ref{sec:encoder} prove the obstruction and give the exact number of independent views needed in a balanced finite model. Temporal neighbors, matched rays and independent draws from a class are three different observation protocols.
+
+\clearpage
+\section{Recovering the next class on Chen's process}\label{sec:refresh}
+
+Let $X_t=(A_t,B_t)$ be stationary. The factors are independent and uniform on $M$ backgrounds and $K$ classes. Each step retains them with probabilities $\alpha$ and $\beta$, respectively, and otherwise redraws them independently from their uniform laws. Assume $0<\beta<\alpha<1$. The task is to predict $Y=B_{t+1}$. Write $\operatorname{Acc}(Z)$ for the best accuracy of any decision based on $Z$.
+
+For $M=10\,000$, $K=100$, $\alpha=199/200$ and $\beta=98/99$, \citet[Theorem~1]{Chen} proves that every optimum of whitened scalar self-prediction and of a specified two-view LeJEPA objective depends only on $A_t$. Such a code gives $1/K=1\%$ accuracy. The current class gives $\beta+(1-\beta)/K=99\%$.
+
+\paragraph{A residual objective.}
+Restrict the scalar code $f$ to $K$ equally likely, equally spaced levels standardized to mean zero and variance one. Write $Z_t=f(X_t)$ and let $Tf(x)=\E[Z_{t+1}\mid X_t=x]$. For a specified rate $\tau$, minimize
+\[
+  R_\tau(f)=\E[(Z_{t-1}-\tau Z_t)(Z_{t+1}-\tau Z_t)]
+           =\|Tf-\tau f\|_2^2 .
+\]
+The chain is reversible and its two neighbors are independent given the current state. The two residuals thus have the same conditional mean and their product estimates its square. Squaring just one residual would add conditional variance. This construction applies the folded spectrum method of \citet{WangZunger} to the transition operator.
+
+\begin{theorem}[Task selection and accuracy loss]\label{th:refresh}
+If
+\[
+  \frac{\alpha\beta+\beta}{2}<\tau<\frac{\beta+\alpha}{2},
+\]
+every minimizer is a bijection from the current class to the code levels. Put
+\[
+ \gamma_\tau=\min_{s\in\{\alpha,\alpha\beta\}}(s-\tau)^2-(\beta-\tau)^2>0 .
+\]
+Every admissible code satisfies
+\[
+  \operatorname{Acc}(X_t)-\operatorname{Acc}(Z_t)
+  \le \frac{\beta(K^2-1)}{6\gamma_\tau}
+        \bigl(R_\tau(f)-(\beta-\tau)^2\bigr).
+\]
+The coefficient is sharp at $\tau=\beta$ for Chen's parameters.
+\end{theorem}
+
+\begin{proof}
+Decompose $f=U+V+I$ into its conditional means given $A_t$ and $B_t$, respectively, and the remaining interaction. These components are orthogonal under the product law. The refresh rule multiplies them by $\alpha,\beta,\alpha\beta$ under $T$ \citep[Lemma~1]{Chen}. Their squared norms $a,b,i$ sum to one. Hence
+\[
+ R_\tau(f)=(\alpha-\tau)^2a+(\beta-\tau)^2b+(\alpha\beta-\tau)^2i.
+\]
+The interval makes $\beta$ strictly closest to $\tau$. The minimum $(\beta-\tau)^2$ is attained by a permutation of the levels on $B_t$. The excess is at least $\gamma_\tau(a+i)$. Equality with the minimum forces $f=V$, and all $K$ levels must occur.
+
+Let $p_{bj}$ be the conditional probability of level $j$ given class $b$. Both margins are uniform, so the rows and columns of $p$ each sum to one. The probability of misclassifying the current class from the code is
+\[
+  1-\frac1K\sum_j\max_b p_{bj}
+  \le 1-\frac1K\sum_{b,j}p_{bj}^2 .
+\]
+The squared spacing of the levels is $s^2=12/(K^2-1)$. Two independent draws given a class differ by at least $s$ whenever they disagree. Half their expected squared difference gives
+\[
+ a+i=\E\operatorname{Var}(Z_t\mid B_t)
+ \ge \frac{s^2}{2}\left(1-\frac1K\sum_{b,j}p_{bj}^2\right).
+\]
+Refreshing the class multiplies the current classification loss by $\beta$ when comparing with the input. Combining the inequalities proves the bound.
+
+For sharpness, assign the levels in order and swap two adjacent levels on exactly half the backgrounds. Each background still sees every level once, so $a=0$. Only the two swapped classes have positive conditional variance. Both inequalities are equalities, $i=s^2/(2K)$ and the accuracy loss is $\beta/K$. At Chen's rates $\beta(1-\alpha)=98/19800<\alpha-\beta=101/19800$, so the interaction also attains the smaller spectral gap at $\tau=\beta$.
+\end{proof}
+
+\paragraph{Holding the code distribution fixed.}
+Since $K$ divides $M$ in the example, assigning levels cyclically to backgrounds produces the same code law as assigning them bijectively to classes. The background code attains the global white self-prediction minimum $1-\alpha^2$ by \citet[Lemma~1]{Chen}. Any cost depending only on that marginal gives the two codes the same penalty. At $\tau=\beta$ the residual objective gives the background code $(\alpha-\beta)^2$ and the class code zero. Specifying $\tau=\alpha$ instead selects the background. The rate conveys which factor is wanted. At Chen's rates, any $|\tau-\beta|<49/19800$ suffices for class recovery. The level constraint matters too, since an unrestricted function of $B_t$ could merge classes.
+
+\paragraph{Why multiply two residuals?}
+Even with the right rate, minimizing a single squared residual would select the wrong factor. Indeed
+\[
+ \E[(Z_{t+1}-\beta Z_t)^2]=1+\beta^2-2\beta\langle f,Tf\rangle .
+\]
+The background maximizes the inner product at $\alpha$. Multiplying the two residuals instead gives the square of the conditional mean. Three consecutive observations give a direct estimate of this population score. When the entire transition matrix is known, the adjacent pair law already determines $T$ and hence the score. The view threshold in Section~\ref{sec:model} concerns a different model with a hidden common class.
+
+\paragraph{Executing the comparison.}
+On the centered subspace, the polynomial
+\[
+ (T-\alpha\,\mathrm{Id})(T-\alpha\beta\,\mathrm{Id})
+\]
+annihilates the background and interaction components. On the class component it multiplies by $(\beta-\alpha)(\beta-\alpha\beta)\ne0$. Thus a centered probe with distinct class means gives a code by ranking its distinct outputs. The companion applies the polynomial with exact integer arithmetic to a probe on randomly permuted state identifiers. It checks the level counts and uses class labels for scoring. The solver has access to the exact transition operator and rates. This is a population construction, with no sample-efficiency guarantee for learning from triples.
+
+\citet[Theorems~6--7]{Chen} also gives remedies using a fixed future target or a background cue. Our comparison is with the original objectives on the same process. The construction here specifies a time scale and permits all backgrounds within one class to merge. Our guarantee concerns accuracy up to a permutation of class names.
+
+\section{Improving direction matching on a frozen encoder}\label{sec:panorama}
+
+A camera rotating about its optical center changes the image coordinates of a ray. Given a patch in a rotated panorama, we seek the patch in the upright view pointing in the same direction. \citet{Zhang360} train $360^\circ$-JEPA using these correspondences. We leave their released $360^\circ$-JEPA-C DINOv3-L encoder frozen and change how its patch features are compared.
+
+\paragraph{Whitening matched differences.}
+If one feature direction varies widely across views of the same ray, a large difference along it is weak evidence against a match. Following the matching-pair whitening principle of \citet{Radenovic}, we estimate that variation with known training rotations. Tilt each panorama by $\pm45^\circ$ around either horizontal axis. Subtract the upright feature interpolated at the corresponding ray from each tilted feature using Zhang et al.'s spherical warp. Let $C$ be the centered covariance of these differences over all patches, images and tilts. For feature dimension $d$, transform each patch independently by
+\[
+     x\longmapsto W x,\qquad W=\left(dC/\operatorname{tr}(C)+0.1 I_d\right)^{-1/2}.
+\]
+Ordinary whitening uses the same regularized rule with the covariance of the training features themselves, including upright views. We use the term whitening for both regularized transforms. The ridge keeps $W$ invertible. It changes the cosine metric while preserving the information available to an unrestricted decoder. Unlike the temporal score in Section~\ref{sec:refresh}, this rule uses actual variation across matched observations.
+
+\paragraph{Evaluation.}
+We used the first 16 clean training images of \href{https://huggingface.co/datasets/Sofilyzia/PanoEnhance-10K}{PanoEnhance-10K}, the first eight test images for method and ridge selection, and the next 16 for Table~\ref{tab:panorama}. All 40 capture sequences differ. The split applies to fitting the metric and heads. Encoder pretraining overlap is unknown. We follow the 360RepBench direction matching rule~\citep{Zhang360} on this separate outdoor sample. Each rotated patch selects the upright patch with highest cosine similarity on a $16\times32$ grid. The test rotations generate the views and supply ground truth only. For each fit we pool 16 rotations per image and weight by solid angle.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Direction matching on 16 held-out panoramas.} Median angular error in degrees and percentage of matches within $10^\circ$. The first three rows use full features without a learned head. The other rows average the scores of three paired 64-dimensional heads.}
+\label{tab:panorama}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{$360^\circ$-JEPA-C} & \multicolumn{2}{c}{DINOv2-S}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Whitening & Readout & Deg.\ $\downarrow$ & \% $\uparrow$ & Deg.\ $\downarrow$ & \% $\uparrow$\\
+\midrule
+None & Full width & 14.81 & 40.69 & 45.81 & 16.01\\
+Ordinary & Full width & 11.71 & 45.98 & 49.36 & 16.70\\
+Differences & Full width & \textbf{8.72} & \textbf{54.90} & \textbf{35.48} & \textbf{20.82}\\
+\midrule
+None & Head alone & 16.72 & 36.88 & 47.44 & 12.39\\
+None & Head + fixed & 17.15 & 36.32 & 46.20 & 13.13\\
+None & Head + corrected & 17.19 & 36.26 & 46.14 & 13.18\\
+Differences & Head alone & 12.57 & 43.16 & 49.06 & 11.76\\
+Differences & Head + fixed & 12.58 & 43.07 & 48.39 & 12.22\\
+Differences & Head + corrected & 12.58 & 43.05 & 48.20 & 12.31\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Where the gain comes from.}
+Whitening differences lowered the full-width median on every test scene with both encoders. On $360^\circ$-JEPA-C the pooled error fell by $6.09^\circ$ ($41.1\%$), and the fraction within $10^\circ$ rose by $14.21$ percentage points. Ordinary whitening helped on this encoder but raised the DINOv2-S median. These measurements concern the geometry of a frozen representation on the stated split. They establish no improvement on the official indoor benchmark, depth estimation or semantic segmentation.
+
+\paragraph{Separating the regularizer.}
+The full-width comparison uses no SIGReg. We also fit linear heads to predict an aligned moving-average teacher on visible patches. We compare no penalty, a 17-knot trapezoidal grid on $[0,3]$ and a modification of SIGReg~\citep{LeJEPA}. For the latter, sample a fresh radius $t$ uniformly in each of 16 equal intervals for each direction $u$. For $N$ observations, write $z=N^{-1}\sum_i\exp(\mathrm{i}t u^\top x_i)$ and $g=\exp(-t^2/2)$. Average
+\[
+ 6g\left(|z-g|^2-\frac{1-|z|^2}{N-1}\right).
+\]
+The subtraction removes self-pairs. We test both changes together with weight $0.25$, 256 matched directions and one ray per image per step. The corrected rule reduced error relative to the fixed grid in each DINOv2-S pair, by an average of $0.05^\circ$ on raw features and $0.18^\circ$ after whitening differences. It increased error in every $360^\circ$-JEPA-C pair before rounding. The experiment varies the readout on a frozen encoder and does not replicate the depth experiment in \citet[Appendix~E.1]{Zhang360}.
+
+\paragraph{From correspondence to certification.}
+A known rotation specifies the desired match. It does not specify the best class decision at that patch. We now ask what a learner could certify about classification with only unlabeled groups, without a task persistence rate or a correspondence map.
+
+
+\section{The same training problem, two different answers}\label{sec:jepa}
+
+Let $Y$ now denote a shared latent class, uniform on three classes. Conditional on $Y=y$, draw $X$ and $X'$ independently from row $y$ of one of the following matrices. Columns correspond to symbols $0,1,2$.
+\begin{equation}\label{eq:example}
+ P=\frac1{12}\begin{pmatrix}2&5&5\\5&2&5\\5&5&2\end{pmatrix},
+ \qquad Q=\frac1{12}\begin{pmatrix}6&3&3\\3&6&3\\3&3&6\end{pmatrix}.
+\end{equation}
+Each view is uniform on the three symbols. The full observable law is
+\begin{equation}\label{eq:twins}
+ \frac{P^\top P}{3}=\frac{Q^\top Q}{3}
+ =\frac1{48}\begin{pmatrix}6&5&5\\5&6&5\\5&5&6\end{pmatrix}.
+\end{equation}
+Consider the scalar objective in \citet[Eq.~2]{Chen}, with a common encoder $h$ and an unrestricted prediction head $g$,
+\begin{equation}\label{eq:je}
+ S(h)=\min_g \E\bigl[(g(h(X))-h(X'))^2\bigr],
+ \qquad \E h(X)=0,\quad \E h(X)^2=1.
+\end{equation}
+
+\begin{proposition}[An optimal encoder with an undetectable accuracy loss]\label{prop:jepa}
+The encoder $h(0)=\sqrt{2}$, $h(1)=h(2)=-1/\sqrt{2}$ minimizes~\eqref{eq:je} in both populations. Its loss of Bayes accuracy for predicting $Y$ from $X$ is zero under $P$ and $1/12$ under $Q$.
+\end{proposition}
+
+\begin{proof}
+The displayed encoder has mean zero and unit variance. From~\eqref{eq:twins}, the conditional distribution of $X'$ given $X=x$ copies $x$ with probability $1/16$ and otherwise draws a uniform symbol. For \emph{any} feasible $h$,
+\[
+ \E[h(X')\mid h(X)]=\E[\E[h(X')\mid X]\mid h(X)]=h(X)/16.
+\]
+The optimal head is therefore $g(z)=z/16$ and every feasible encoder attains $S(h)=1-1/256$.
+
+For classification, choose the most likely class separately at each observed symbol. Under a uniform prior this amounts to summing column maxima and dividing by three. Before encoding this gives $5/12$ and $1/2$. The encoder merges the last two columns. In units of $1/12$, the two remaining column maxima are $5,10$ under $P$ and $6,9$ under $Q$. Both encoded accuracies are $15/36$. Under $P$, class $0$ is a maximizing decision for both merged symbols. Under $Q$, the symbols have distinct unique maximizers.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{The same optimal encoder preserves accuracy in only one population.}
+The two populations have identical training pairs in distribution. The JEPA loss is the minimum squared prediction error under a mean-zero, unit-variance constraint.}
+\label{tab:opening}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Population & JEPA loss & Input accuracy & Encoded accuracy & Loss in points\\
+\midrule
+$P$ & $255/256$ & $5/12$ & $5/12$ & $0$\\
+$Q$ & $255/256$ & $1/2$ & $5/12$ & $8+1/3$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What the LeJEPA objective can distinguish.}
+In the two-view population model of \citet[Eq.~3]{Chen}, the LeJEPA objective \citep{LeJEPA} is a weighted sum of an alignment term and an expected per-view SIGReg penalty. The pair law determines the alignment term for each fixed encoder. The marginal law and the batch size determine the expected penalty. Both terms therefore coincide for $P$ and $Q$ at \emph{every} encoder. Section~\ref{sec:loss} extends this argument to arbitrary functions of independent pairs, including losses that couple examples within a batch. The optimality claim in Proposition~\ref{prop:jepa} concerns the whitened objective~\eqref{eq:je} alone.
+
+\paragraph{What a third view reveals.}
+Conditional on the same $Y$, draw a third symbol independently from the same row. The probability of three equal symbols is $43/288$ under $P$ and $45/288$ under $Q$. Tracking agreement separately for each symbol identifies Bayes accuracy in every three-class channel of this form.
+
+\section{How many views determine accuracy?}\label{sec:model}
+
+Write $[s]=\{0,\ldots,s-1\}$. Let $\cP_{k,m}$ be the strictly positive row-stochastic $k\times m$ matrices. A latent label $Y$ is uniform on $[k]$. Conditional on $Y=y$, the $d$ views $X_1,\ldots,X_d$ are independent draws from row $p_y$ of $P\in\cP_{k,m}$. Only the ordered group is observed. Its distribution and the accuracy of interest are
+\begin{align}
+ T_d(P)(x_1,\ldots,x_d)&=\frac1k\sum_{y=0}^{k-1}\prod_{i=1}^d p_{yx_i},\label{eq:law}\\
+ A(P)&=\max_{f:[m]\to[k]}\Pr\{f(X_1)=Y\}
+       =\frac1k\sum_{x=0}^{m-1}\max_{y}p_{yx}.\label{eq:A}
+\end{align}
+The last equality follows by optimizing each decision $f(x)$ separately. We allow any number of classes $k\ge2$ and symbols $m\ge2$. A group of size $d$ supplies every shorter group law by marginalization.
+
+\begin{theorem}[Identification threshold]\label{th:threshold}
+For each fixed $k,m\ge2$, the implication
+\[
+ T_d(P)=T_d(Q)\quad\Longrightarrow\quad A(P)=A(Q)
+ \qquad(P,Q\in\cP_{k,m})
+\]
+holds if and only if $d\ge k$. For $d\ge k$ it suffices to know the $km$ probabilities $\Pr(X_1=\cdots=X_j=x)$, $1\le j\le k$, $x\in[m]$. For $d<k$ one pair of channels witnesses failure simultaneously at all such group sizes.
+\end{theorem}
+
+To measure statistical error, suppose the $N$ groups are independent with common law $R$ on $[m]^d$, where $\TV(R,T_d(P))\le\eta$. We use $\TV(U,V)=\frac12\sum_z|U(z)-V(z)|$. The target remains the ideal accuracy $A(P)$. Define
+\begin{equation}\label{eq:risk}
+ \Risk_{N,d}(\eta)=\inf_{\widehat A}
+ \sup_{\substack{P\in\cP_{k,m},\ R\\ \TV(R,T_d(P))\le\eta}}
+ \E_{R^{\otimes N}}\bigl|\widehat A-A(P)\bigr|.
+\end{equation}
+The estimator sees the groups and knows $k,m,d$. The tolerance applies to a single group.
+
+\begin{theorem}[Estimation rate]\label{th:rate}
+For fixed $k,m\ge2$ and $d\ge1$, uniformly over $N\ge1$ and $0\le\eta\le1$,
+\[
+ \Risk_{N,d}(\eta)\asymp_{k,m,d}
+ \begin{cases}
+ 1,&d<k,\\
+ (N^{-1/2}+\eta)^{1/k},&d\ge k.
+ \end{cases}
+\]
+The upper bound for $d\ge k$ uses only the first $k$ views and requires no knowledge of $\eta$.
+\end{theorem}
+
+The constants may depend on the displayed subscripts. The result gives no uniform comparison as $d$ or $k$ grows with $N$. The slow rate comes from nearly coincident class probabilities, even when every entry stays bounded away from zero.
+
+For a fixed encoder $h$ that merges some symbols and distinguishes others, the same threshold and rates hold for the \emph{loss} of accuracy. Theorem~\ref{th:preserve} shows that below the threshold, even the distinction between zero and positive loss can be unobservable.
+
+\subsection{Related work}
+
+\citet{VS} prove the sharp $2k-1$ group size bound for identification of general $k$-component mixtures with unrestricted mixing weights. \citet{VSai} obtain refined bounds under linear independence assumptions. Multiview moment methods permit recovery from three views under full column rank of the conditional mean matrices and additional hypotheses~\citep[Section~3.1, Condition~2 and Theorem~7]{AHK}. Our lower bound allows highly dependent rows and works with two symbols for arbitrarily many classes.
+
+Under equal weights and known $k$, the full $k$-view law already identifies the multiset of channel rows. For any $a\in\mathbb R^m$, the group law and its marginals give $\E\prod_{i=1}^j a_{X_i}=k^{-1}\sum_y (a\cdot p_y)^j$ for $j\le k$. Newton's identities recover the multiset of projected rows. Choosing $a$ to separate the distinct rows of two candidate channels proves identification, including multiplicities. This also follows from the multisymmetric generators of \citet[Theorem~1]{Vaccarino}. Theorem~\ref{th:threshold} obtains the scalar Bayes accuracy using only per-symbol coincidences.
+
+For binary observations, the count $C$ in a $d$-view group has an equal-weight binomial mixture law. \citet[Theorem~11 and Lemma~14]{KMM} recover power sums from count moments and use a grid assumption for exact parameter recovery. \citet{VKVK} estimate the mixing distribution in Wasserstein distance. Here the order-$j$ coincidence probability for symbol $1$ is $\E[(C)_j]/(d)_j$, where $(C)_j$ is the falling factorial. The first $k$ such moments recover the probability multiset without a grid, including repeated values. The Bayes accuracy depends only on its extremes.
+
+\citet{SL} study unlabeled estimation of the risk of a specified model under conditional independence assumptions. Here the functional optimizes over all decisions on a single symbol. \citet[Theorem~2]{Chen} holds the process fixed and varies the encoder at a common positive excess loss for predicting the next class. Proposition~\ref{prop:jepa} holds the pair law and the optimal encoder fixed and varies the latent population. Its criterion compares the best zero--one accuracies before and after encoding.
+
+The harmonic cancellation used below is the discrete shift moment identity of \citet[arXiv version, Proposition B.2]{BNR}. We give a direct proof including $k=2$. The step specific to classification is to change the sum of column maxima while preserving positivity and row sums. Projecting onto two varying probabilities gives this separation for every alphabet size. The upper rate uses classical polynomial root perturbation. Moment comparison and inversion also underlie the Gaussian mixture estimates of \citet{WY}. We study the largest conditional probability in each column, which permits a direct estimator even when the empirical polynomials have nonreal roots.
+
+\section{Reconstruction and stability}\label{sec:upper}
+
+For a symbol $x$ define its coincidence probabilities and power sums by
+\[
+ c_j(x)=\Pr\{X_1=\cdots=X_j=x\},\qquad
+ s_j(x)=k c_j(x)=\sum_{y=0}^{k-1}p_{yx}^{\,j}.
+\]
+For $s=(s_1,\ldots,s_k)$ set $e_0=1$ and compute
+\begin{equation}\label{eq:newton}
+ e_\ell=\frac1\ell\sum_{j=1}^{\ell}(-1)^{j-1}e_{\ell-j}s_j,
+ \qquad
+ F_s(t)=\sum_{\ell=0}^k(-1)^\ell e_\ell t^{k-\ell}.
+\end{equation}
+
+\begin{proof}[Proof of the upper direction of Theorem~\ref{th:threshold}]
+Newton's identities give $F_{s(x)}(t)=\prod_{y=0}^{k-1}(t-p_{yx})$. Thus the largest root $r_x$ equals $\max_y p_{yx}$. Equation~\eqref{eq:A} gives $A(P)=k^{-1}\sum_x r_x$. There is no need to align roots across different symbols. This argument also permits zero entries and repeated rows.
+\end{proof}
+
+For three classes the polynomial takes the explicit form
+\[
+ t^3-s_1t^2+\frac{s_1^2-s_2}{2}t
+       -\frac{s_1^3-3s_1s_2+2s_3}{6}.
+\]
+For every column in~\eqref{eq:example}, the first two power sums are $1$ and $3/8$ in both populations. The third determines the missing constant term. The two cubics have roots $\{2,5,5\}/12$ and $\{6,3,3\}/12$, respectively. Summing the largest roots and dividing by three gives the input accuracies in Table~\ref{tab:opening}.
+
+\begin{lemma}[Stability of the largest real part]\label{lem:root}
+For $s\in[0,k]^k$ write $r(s)=\max\{\re z:F_s(z)=0\}$. There exists $C_k<\infty$ such that
+\[
+ |r(s)-r(u)|\le C_k\|s-u\|_\infty^{1/k}\qquad(s,u\in[0,k]^k).
+\]
+\end{lemma}
+\begin{proof}
+Each coefficient in~\eqref{eq:newton} is a polynomial in $s$, hence bounded and Lipschitz on the cube. All roots lie in a common disk of radius $B_k$, by the monic polynomial root bound $1+\max_{\ell\ge1}|e_\ell|$. If $z$ is a root of $F_s$ and $w_1,\dots,w_k$ are the roots of $F_u$ counted with multiplicity, then
+\[
+ \min_i |z-w_i|^k\le\prod_i |z-w_i|
+ =|F_u(z)-F_s(z)|\le C'_k\|s-u\|_\infty.
+\]
+Apply this to a root with maximal real part and then interchange $s,u$.
+\end{proof}
+
+\begin{proof}[Upper bound in Theorem~\ref{th:rate}]
+For $d\ge k$ estimate $c_j(x)$ by the fraction of groups whose first $j$ symbols all equal $x$. Set $\widehat s_j(x)=k\widehat c_j(x)$ and use
+\begin{equation}\label{eq:est}
+ \widehat A=\operatorname{clip}_{[1/k,1]}
+ \left(\frac1k\sum_{x=0}^{m-1}r(\widehat s(x))\right).
+\end{equation}
+Each empirical frequency has standard deviation at most $1/(2\sqrt N)$ and its bias relative to the ideal probability is at most $\eta$. Bounding the maximum by the sum gives
+$\E\|\widehat s(x)-s(x)\|_\infty\le k^2(\eta+1/(2\sqrt N))$.
+Lemma~\ref{lem:root}, concavity of $u^{1/k}$, and summation over $x$ prove the bound. Clipping cannot increase the error. For $d<k$, any constant in $[1/k,1]$ suffices for the upper bound.
+\end{proof}
+
+The companion \texttt{estimate.py} demonstrates~\eqref{eq:est} in floating point. After indexing the symbols, counting matching prefixes requires $O(Nk)$ symbol comparisons and computing the coefficients costs $O(mk^2)$ arithmetic operations, followed by $m$ degree-$k$ root problems. Lemma~\ref{lem:root} controls statistical perturbations in exact arithmetic. Numerical error can be material even with exact population frequencies. For $16$ classes with identical fair-bit rows, NumPy 2.2.6 gave accuracy $7.6893\%$ instead of $6.25\%$. For $12$ classes with identical uniform three-symbol rows, merging two symbols gave a spurious loss of $0.0779$ percentage points. Appendix~\ref{app:numerics} reproduces both cases.
+
+\section{Indistinguishable groups}\label{sec:lower}
+
+Write $\theta_y=2\pi y/k$. We first record the phase cancellation that makes a group of fewer than $k$ observations uninformative about a rotation.
+
+\begin{lemma}[Cyclic averaging]\label{lem:cyclic}
+Suppose
+\[
+ p_{yx}(\phi)=a_x+b_x\cos(\theta_y+\phi-\psi_x)
+\]
+defines a channel for every phase $\phi$. For $j<k$ the law $T_j(P(\phi))$ is independent of $\phi$. More generally, if each $b_x$ is replaced by $\epsilon b_x$, every coefficient of degree less than $k$ in the polynomial $T_d(P(\phi))(z)$ in $\epsilon$ is independent of $\phi$, for every $d$ and every word $z\in[m]^d$.
+\end{lemma}
+\begin{proof}
+A term of degree $\ell$ contains $\ell$ cosines. On writing each as a sum of two exponentials divided by two, that term is a linear combination of $\exp(ih(\theta_y+\phi))$ with $|h|\le\ell$. Averaging over $y$ kills every frequency except multiples of $k$. When $\ell<k$ the only surviving frequency is zero.
+\end{proof}
+
+A square example makes the geometry explicit. With $m=k$ take
+\begin{equation}\label{eq:polygon}
+ p_{yx}(\phi)=\frac{1+\frac12\cos(\theta_y+\phi-\theta_x)}{k}.
+\end{equation}
+Each entry is positive and every row sums to one by the sum of the $k$th roots of unity. The phase $0$ aligns every column with a vertex of a regular $k$-gon. The phase $\pi/k$ places each column direction halfway between adjacent vertices. Equation~\eqref{eq:A} gives the accuracy gap
+\begin{equation}\label{eq:gap}
+ A(P(0))-A(P(\pi/k))=\frac{1-\cos(\pi/k)}{2k}>0.
+\end{equation}
+The complete lower-order group laws agree by Lemma~\ref{lem:cyclic}. This is the construction used in the Lean proof.
+
+\subsection{Two varying symbols suffice}
+
+We now give a second construction to cover every fixed $m\ge2$ and quantify the distance between group laws above the threshold. For $0<\epsilon\le1/2$ put $u_y(\phi)=\cos(\theta_y+\phi)$ and set
+\begin{equation}\label{eq:binary}
+ p_{y0}(\phi)=\frac{1+\epsilon u_y(\phi)}m,\qquad
+ p_{y1}(\phi)=\frac{1-\epsilon u_y(\phi)}m,\qquad
+ p_{yx}(\phi)=\frac1m\quad(2\le x<m).
+\end{equation}
+Every entry is at least $1/(2m)$. The column maxima in~\eqref{eq:A} now involve the two ends of the same interval. Writing $W(\phi)=\max_y u_y(\phi)-\min_y u_y(\phi)$, we obtain
+\begin{equation}\label{eq:width}
+ A(P(\phi))=\frac1k+\frac{\epsilon}{km}W(\phi).
+\end{equation}
+
+\begin{proof}[Proof of the lower direction of Theorem~\ref{th:threshold}]
+Compare phases $0$ and $\alpha=\pi/(2k)$ in~\eqref{eq:binary}. At phase $\alpha$ the nearest vertex to each of angles $0$ and $\pi$ is at angular distance $\alpha$, for both parities of $k$. At phase $0$ a vertex lies at $0$, and the nearest vertex to $\pi$ has distance $0$ for even $k$ and $\pi/k$ for odd $k$. Thus for $c=\cos\alpha$,
+\[
+ W(\alpha)=2c,\qquad W(0)=
+ \begin{cases}
+ 2,& k\ \text{even},\\
+ 1+\cos(\pi/k)=2c^2,& k\ \text{odd}.
+ \end{cases}
+\]
+Since $0<c<1$, the two widths differ. Lemma~\ref{lem:cyclic} gives identical group laws at every order below $k$, and~\eqref{eq:width} gives an absolute accuracy gap $D_{k,m}\epsilon$ with $D_{k,m}=|W(0)-W(\alpha)|/(km)>0$.
+\end{proof}
+
+\subsection{Why changing the two-view objective cannot resolve the ambiguity}\label{sec:loss}
+
+\begin{corollary}[Arbitrary batch losses]\label{cor:batch}
+Fix $d<k$ and $m\ge2$. There exist $P,Q\in\cP_{k,m}$ with $A(P)\ne A(Q)$ such that for every $N$ and every real-valued function $L$ of the $N$ observed groups,
+\[
+ \E_{T_d(P)^{\otimes N}} L=\E_{T_d(Q)^{\otimes N}} L.
+\]
+For every accuracy estimator, at least one of the two expected absolute errors is at least $|A(P)-A(Q)|/2$.
+\end{corollary}
+\begin{proof}
+Use the same two channels as in the preceding proof. Their product laws agree. Integrate the pointwise inequality
+$|\widehat A-A(P)|+|\widehat A-A(Q)|\ge |A(P)-A(Q)|$
+against the common law.
+\end{proof}
+
+The same pair of channels works for every loss. For a common parameter space and loss family $L_\vartheta$, the population risk functions agree pointwise in $\vartheta$, so their sets of minimizers coincide. The result permits operations coupling the whole batch. Independent randomization can be integrated out. These conclusions concern what can be inferred about $A(P)$ from the observations. They do not assert that every trained representation loses class information. The identity encoder retains all single-view information in both populations. Proposition~\ref{prop:jepa} gives the complementary case of a fixed optimal encoder for which the loss of accuracy depends on the population.
+
+\section{Statistical lower bounds}\label{sec:rate}
+
+We prove that the root sensitivity in Lemma~\ref{lem:root} is unavoidable for the accuracy functional itself. The two models in~\eqref{eq:binary} separate linearly in $\epsilon$ in accuracy. At any fixed group size $d\ge k$, their observable probabilities separate by at most order $\epsilon^k$.
+
+\begin{lemma}\label{lem:close}
+Let $U=T_d(P(0))$ and $V=T_d(P(\alpha))$ for the channels in~\eqref{eq:binary}, where $d\ge k$ and $\alpha=\pi/(2k)$. Then
+\[
+ \TV(U,V)\le 2^d\epsilon^k,\qquad
+ \chi^2(U,V):=\sum_z\frac{(U(z)-V(z))^2}{V(z)}
+ \le 2^{3d+2}\epsilon^{2k}.
+\]
+\end{lemma}
+\begin{proof}
+Expand the $d$ factors for a fixed word $z$. By Lemma~\ref{lem:cyclic} the coefficients below degree $k$ cancel. The absolute value of a coefficient of degree $\ell$ in either law is at most $m^{-d}\binom d\ell$. Hence
+\[
+ |U(z)-V(z)|\le 2m^{-d}\sum_{\ell=k}^d\binom d\ell\epsilon^\ell
+ \le 2^{d+1}m^{-d}\epsilon^k.
+\]
+Sum over the $m^d$ words, using $V(z)\ge(2m)^{-d}$ for the second bound.
+\end{proof}
+
+\begin{proof}[Lower bound in Theorem~\ref{th:rate}]
+For $d<k$ use Corollary~\ref{cor:batch} with $\epsilon=1/2$ and exact group laws. For $d\ge k$, first consider exact sampling. Take $\epsilon=c_d N^{-1/(2k)}$, choosing $0<c_d\le1/2$ small enough that $2^{3d+2}c_d^{2k}\le\log 2$. The product identity for chi-squared divergence follows by factoring the sum of squared likelihood ratios. It gives
+\[
+ 1+\chi^2(U^{\otimes N},V^{\otimes N})
+ =(1+\chi^2(U,V))^N\le\exp(2^{3d+2}N\epsilon^{2k})\le2.
+\]
+Cauchy--Schwarz bounds the total variation distance of the products by $\frac12\sqrt{\chi^2(U^{\otimes N},V^{\otimes N})}\le1/2$.
+Integrate the triangle inequality from Corollary~\ref{cor:batch} against the pointwise minimum of the two product masses. This minimum has total mass $1-\TV(U^{\otimes N},V^{\otimes N})\ge1/2$. The larger risk is therefore at least $D_{k,m}\epsilon/4$.
+
+For $\eta>0$, take $\epsilon=2^{-d}\eta^{1/k}$. Lemma~\ref{lem:close} gives $\TV(U,V)\le\eta$. The single observed law $R=U$ is admissible for either ideal channel, for any sample size. The larger risk is at least $D_{k,m}\epsilon/2$. Taking the maximum of the two bounds and using $\max(u,v)\ge(u+v)/2$ completes the proof.
+\end{proof}
+
+\section{How much accuracy does the encoder lose?}\label{sec:encoder}
+
+We now return to the comparison in Table~\ref{tab:opening}. Let $h$ be a fixed function on $[m]$. Write $P_h$ for the channel obtained by summing columns of $P$ over the fibers of $h$, using the image of $h$ as its alphabet. The accuracy loss is
+\begin{equation}\label{eq:loss}
+ \Delta_h(P)=A(P)-A(P_h)
+ =\frac1k\sum_{z\in h([m])}\left(
+   \sum_{x:h(x)=z}\max_y p_{yx}
+   -\max_y\sum_{x:h(x)=z}p_{yx}\right).
+\end{equation}
+Every summand is nonnegative. A fiber contributes zero exactly when one class is a maximizing decision at all its symbols, allowing ties. This explains why the same merger can be harmless in one population and costly in another.
+
+\begin{theorem}[Certifying preservation]\label{th:preserve}
+Fix $k\ge2$, $m\ge3$ and any nonconstant, noninjective $h$ on $[m]$. The property $\Delta_h(P)=0$ is identifiable from $T_d(P)$ over $\cP_{k,m}$ if and only if $d\ge k$. With $\Delta_h(P)$ in place of $A(P)$ in~\eqref{eq:risk}, the rates in Theorem~\ref{th:rate} hold unchanged.
+\end{theorem}
+
+\begin{proof}
+For $d\ge k$, apply Theorem~\ref{th:threshold} to the raw views and to the views obtained by applying $h$ to each symbol. Given the class, the encoded views are independent draws from the same row of $P_h$. For estimation, compute the coincidence frequencies on both alphabets and subtract the corresponding estimates from~\eqref{eq:est}. A deterministic map cannot increase total variation, so the two error bounds add even when computed on the same sample.
+
+For necessity, relabel three symbols so that $h(0)=h(1)\ne h(2)$. Let $\beta=\pi/(2k)$, $v_y=\theta_y+\phi$ and $0<\epsilon\le1/2$. Define the three varying columns by
+\begin{align*}
+ m p_{y0}(\phi)&=1+\tfrac{\epsilon}{2}\cos(v_y-\beta),\\
+ m p_{y1}(\phi)&=1+\tfrac{\epsilon}{2}\cos(v_y+\beta),\\
+ m p_{y2}(\phi)&=1-\epsilon\cos\beta\cos v_y .
+\end{align*}
+All other entries equal $1/m$. The cosine addition formula makes each row sum to one and all entries are at least $1/(2m)$. Constant columns do not affect the loss in~\eqref{eq:loss}. Thus only the merger of symbols $0$ and $1$ matters.
+
+At $\phi=0$ the first two columns both have their maximum at $y=0$, so $\Delta_h(P(0))=0$. At $\phi=\pi/k$, the angles nearest zero are $\pi/k$ and $-\pi/k$. These maximize different columns. The variable part of the sum of the two individual maxima is $\epsilon\cos(\pi/k-\beta)/m$, while that of the merged maximum is $\epsilon\cos\beta\cos(\pi/k)/m$. Consequently
+\[
+ \Delta_h(P(\pi/k))=\frac{\epsilon}{km}\sin(\pi/k)\sin\beta>0 .
+\]
+The two channels have identical group laws below order $k$ by Lemma~\ref{lem:cyclic}. Taking $\epsilon=1/2$ proves the constant lower bound below the threshold. For $d\ge k$, each factor is $m^{-1}(1+\epsilon b)$ with $|b|\le1$, and the same cancellation holds. The coefficient and probability bounds in Lemma~\ref{lem:close} therefore apply verbatim. The two lower bounds in Section~\ref{sec:rate} follow with $D_{k,m}$ replaced by $\sin(\pi/k)\sin\beta/(km)$.
+\end{proof}
+
+An injective encoder always preserves accuracy. A constant encoder always gives accuracy $1/k$, so its loss is $A(P)-1/k$. Theorem~\ref{th:preserve} addresses the remaining encoders. Exact identification of zero loss concerns the population law. At any fixed $N,d$, the two witness laws for the observed batch approach one another in total variation as $\epsilon\to0$. One channel has zero loss and the other has positive loss for every $\epsilon>0$. Even with exact sampling, a level-$\alpha$ test therefore has infimum power at most $\alpha$ over positive losses. A uniform power guarantee requires a positive loss margin.
+
+
+\section{Discussion}\label{sec:scope}
+
+The additional information in Sections~\ref{sec:refresh} and~\ref{sec:panorama} enters at different stages. Specifying persistence changes the selected code. Specifying correspondences changes the metric on a fixed code. Neither intervention makes two unlabeled views sufficient to certify semantic preservation in general.
+
+In the balanced binary model two views suffice. For three classes, the same pair law can conceal a loss of Bayes accuracy even at a global optimum. A third draw from the same class-conditional distribution supplies a missing third moment. For larger $k$, the worst case requires moments through order $k$, with the statistical cost in Theorem~\ref{th:rate}.
+
+\paragraph{Which views count?}
+The guarantee assumes that, given the class, the views in each group are independent draws from the same symbol distribution. Appending an independent uniform symbol to each pair in Table~\ref{tab:opening} gives the same triplet law in both populations. Three copies of one draw give $(x,x,x)$ with probability $1/3$ for each $x$. Each observed symbol contributes $1/3$ to~\eqref{eq:est} since its largest root is one. The apparent loss is $1-2/3=1/3$ in both populations.
+
+In $360^\circ$-JEPA, \citet[Table~5]{Zhang360} improve segmentation under tilt by matching visible rays across rotations of one panorama. Such views can be independent given the scene yet dependent given the class. For example, if $Z$ is an item's symbol probability, two augmentations independent given that item yield the class mean of $Z^2$ as their coincidence probability. Equation~\eqref{eq:law} uses the square of the class mean of $Z$. The difference is the within-class variance of $Z$. The tolerance $\eta$ in~\eqref{eq:risk} bounds discrepancy from the ideal law for the intended classes. An exact fit to an item-level mixture can coexist with a positive class-level discrepancy.
+
+\paragraph{What is recovered?}
+Even exact knowledge of every group law is invariant under a common permutation of the rows of $P$. The accuracy value has this invariance. A classifier assigning named labels generally does not. The rate concerns unrestricted single-symbol decisions and does not estimate the accuracy of a specific fitted linear probe. No claim about the convergence of a training algorithm is needed.
+
+\section*{Reproducibility statement}
+Run \texttt{python3 run\_chen.py} for the million-state construction and the sharpness witness. The proof of Theorem~\ref{th:refresh} is given in the text. The panorama runner \texttt{run\_panorama.py} checks a synthetic rotation without a dataset. With the released weights and images it reproduces Table~\ref{tab:panorama}. The companion gives commands, model revisions, sample identifiers and per-scene measurements.
+
+From a Mathlib \texttt{v4.36.0} checkout, run \texttt{lake env lean} with the path to \texttt{ViewThreshold.lean}. In \texttt{MulticlassPrediction}, \texttt{threshold} verifies the population upper bound for every finite alphabet using the prefix laws through order $k$. Its lower bound uses the square witness~\eqref{eq:polygon} at $m=k$. The declaration \texttt{blind\_batches} verifies equality of batch risks and the half-gap error bound for that witness. The fixed-alphabet extension, the statistical rates, the JEPA example and encoder preservation have proofs in the text.
+
+Run \texttt{python3 example.py} to reproduce Table~\ref{tab:opening} and the triple agreement probabilities using exact rational arithmetic and the Python standard library. With NumPy installed, \texttt{python3 estimate.py} evaluates~\eqref{eq:est} in floating point on all $5{,}184$ equally weighted outcomes in each population after dropping the labels.
+
+\section*{AI use statement}
+We used nulltakt to develop the mathematical arguments and construct the Lean proofs of the population threshold and the finite-batch lower bound. Lean~4 checked both proofs, and nulltakt recorded the verification results. We also used generative models to search the literature, draft and revise the manuscript, and implement the estimator and reproducibility checks in Python.
+
+\begingroup
+\small
+\setlength{\bibsep}{3pt}
+\bibliography{view-threshold}
+\bibliographystyle{plainnat}
+\endgroup
+
+\appendix
+\section{Floating-point stress cases}\label{app:numerics}
+Enumerating every length-$k$ word once gives the exact group law when every class has the same uniform row. The exact Bayes accuracy is $1/k$ before and after any deterministic encoding. Run the following in the companion directory with NumPy to reproduce the errors reported in Section~\ref{sec:upper}.
+\begin{verbatim}
+import numpy as np
+from estimate import estimate
+
+k = 16
+bits = (np.arange(2**k)[:, None] >> np.arange(k)) & 1
+print(1 / k, estimate(bits, k))
+
+k = 12
+symbols = (np.arange(3**k)[:, None] // 3**np.arange(k)) % 3
+raw = estimate(symbols, k)
+encoded = estimate((symbols == 0).astype(np.int8), k)
+print(1 / k, raw, encoded, raw - encoded)
+\end{verbatim}
+\end{document}
