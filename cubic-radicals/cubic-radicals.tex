@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,xcolor}
+\definecolor{sea}{HTML}{076967}
+\usepackage[pdfusetitle,colorlinks,urlcolor=sea,citecolor=sea,linkcolor=sea]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\title{Rational Multiples of Cubes in Pure Cubic Fields}
+\author{Nulltakt}
+\date{19 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+For a noncube integer \(a\), when is \(1-\sqrt[3]{a}\) a rational multiple
+of a cube in \(\Q(\sqrt[3]{a})\)? The only possibilities are \(2\) and
+\(6860=1+19^3\). Writing \(K=\Q(\sqrt[3]{a})\)
+and \(\omega\) for a primitive cube root of unity, we obtain the same
+list for \(1-\omega\sqrt[3]{a}\in K^\times K(\omega)^{\times3}\). An identity on the Fermat cubic
+reduces this second condition to two classical Thue equations. Over the
+rationals the second condition admits an infinite family.
+\end{abstract}
+
+\section{Two identities and a classification}
+
+If \(w^3=2\), direct expansion gives
+\[
+                 (w^2-w+1)^3=-9(1-w).
+\]
+A second example lives in \(\Q(\sqrt[3]{20})\). For \(z^3=20\) we have
+\[
+                 (z^2-4z-20)^3=720(1-7z).
+\]
+Here the generator matters. The radicand of \(7z\) is \(7^3\cdot20=6860\).
+For \(1-z\), the same question has a negative answer.
+
+Let \(a\) be a rational noncube, \(w=\sqrt[3]{a}\) real, and \(\omega\)
+a primitive cube root of unity. Put
+\[
+ K=\Q(w),\qquad E=\Q(\omega),\qquad L=K(\omega).
+\]
+For a field \(F\), write \(F^{\times3}=\{x^3:x\in F^\times\}\).
+
+\begin{theorem}\label{main}
+For \(a\in\Z\) a noncube the following conditions are equivalent.
+\begin{enumerate}
+\item[\rm(i)] \(1-w\in\Q^\times K^{\times3}\).
+\item[\rm(ii)] \(1-\omega w\in K^\times L^{\times3}\).
+\item[\rm(iii)] \(a=2\) or \(a=6860\).
+\end{enumerate}
+\end{theorem}
+
+The embedding \(K\to L\) sending \(w\) to \(\omega w\) gives
+\({\rm(i)}\Rightarrow{\rm(ii)}\). The two identities above give
+\({\rm(iii)}\Rightarrow{\rm(i)}\). The problem is to recover \(a\)
+from (ii). First we recover an integer \(t\) with \(a=1-t^3\).
+We then show that \(t\) is a ratio of two binary cubic forms whose
+denominator, in primitive coordinates, divides \(3\).
+
+\section{Descent to the Eisenstein field}
+
+Write \([x]_F\) for the class of \(x\) in \(F^\times/F^{\times3}\).
+As \(X^3-a\) has no rational root, \(K\) has degree three. The degrees
+of \(K\) and \(E\) are coprime, so \(L/E\) is cyclic of degree three,
+with generator \(\sigma(w)=\omega w\).
+
+\begin{lemma}\label{kernel}
+If \(x\in E^\times\) is a cube in \(L\), then \(x=a^jz^3\) with
+\(z\in E^\times\) and \(j\in\{0,1,2\}\). If \(x\) is rational, \(z\)
+can be chosen rational.
+\end{lemma}
+\begin{proof}
+Write \(x=y^3\). Then \(\sigma(y)/y\) is a cube root of unity.
+The three eigenspaces of \(\sigma\) on \(L\) are \(E,Ew,Ew^2\), giving
+the first assertion. If \(c=x/a^j\) is rational, taking norms to
+\(\Q\) yields \(c^2=N_{E/\Q}(z)^3\). Hence \(c=(c/N_{E/\Q}(z))^3\).
+\end{proof}
+
+Put \(\alpha_i=1-\omega^i w\), with indices modulo three. Under (ii),
+complex conjugation fixes the multiplier in \(K^\times\), so
+\([\alpha_1]_L=[\alpha_2]_L\). Applying \(\sigma\) gives equality of
+all three classes. Conversely, if \(\alpha_1/\alpha_0\) is a cube in
+\(L\), the factor \(\alpha_0\in K^\times\) witnesses (ii). Thus
+\begin{equation}\label{ratio}
+ {\rm(ii)}\quad\Longleftrightarrow\quad
+ [\alpha_1/\alpha_0]_L=1,\qquad
+ {\rm(ii)}\quad\Longrightarrow\quad
+ 1-a=\alpha_0\alpha_1\alpha_2\in L^{\times3}.
+\end{equation}
+
+For integral \(a\), Lemma~\ref{kernel} gives \(1-a=a^jz^3\) over \(\Q\).
+Some prime divides \(a\) to an exponent prime to three, since the sign
+is itself a cube. This prime does not divide \(1-a\), so comparison of
+valuations forces \(j=0\). A rational cube root of an integer is integral.
+We have proved
+\begin{equation}\label{fermat}
+             w^3+t^3=1,\qquad t\in\Z\setminus\{0,1\}.
+\end{equation}
+
+\begin{lemma}\label{transfer}
+Suppose \(t\in\Q\setminus\{0,1\}\) and \(w^3+t^3=1\). Then (ii)
+is equivalent to
+\[
+                 u=t+(1+t)\omega\in\Q^\times E^{\times3}.
+\]
+\end{lemma}
+\begin{proof}
+For \(x^3+y^3=1\), expansion gives
+\[
+             (1-x-y)^3=-3(x+y)(1-x)(1-y).
+\]
+Use the pairs \((\omega w,\omega^2t)\) and \((w,\omega t)\).
+Their sums differ by a factor of \(\omega\), so division gives
+\[
+ \left(\frac{1-\omega w-\omega^2t}{1-w-\omega t}\right)^3
+ =\omega\frac{(1-\omega w)(1-\omega^2t)}{(1-w)(1-\omega t)}.
+\]
+All factors are nonzero since \(w\notin E\) and \(t\) is rational.
+As \(u=\omega(1-\omega t)\), this says
+\[
+ [\alpha_1/\alpha_0]_L
+  =\left[\omega^2\frac{1-\omega t}{1-\omega^2t}\right]_L
+  =[u/\bar u]_L .
+\]
+If this is trivial, Lemma~\ref{kernel} places \([u/\bar u]_E\) in
+the group generated by \([a]_E\). Conjugation fixes this group pointwise
+and inverts \([u/\bar u]_E\). The class has order dividing both two
+and three, hence is trivial.
+
+Finally, if \(u/\bar u=v^3\) in \(E\), then \(u^2=N_{E/\Q}(u)v^3\)
+and \(u=N_{E/\Q}(u)^2(v^2/u)^3\). Conversely, if \(u=c z^3\) for
+\(c\in\Q^\times\), then \(u/\bar u=(z/\bar z)^3\). Apply \eqref{ratio}.
+\end{proof}
+
+\section{The denominator and the two Thue equations}
+
+For \(r,s\in\Z\) write
+\begin{align*}
+ (r+s\omega)^3&=A+B\omega,\\
+ A&=r^3+s^3-3rs^2,\qquad B=3rs(r-s),\\
+ D&=B-A=-r^3-s^3+3r^2s .
+\end{align*}
+Clearing denominators in Lemma~\ref{transfer} gives coprime \(r,s\)
+and \(c\in\Q^\times\) with \(t=cA\) and \(1+t=cB\). Subtracting shows
+\(cD=1\). In particular \(t=A/D\).
+
+\begin{lemma}
+If \(\gcd(r,s)=1\) and \(A/D\) is integral, then \(|D|=1\) or \(3\).
+\end{lemma}
+\begin{proof}
+We have \(D\mid A\) and \(D\mid B\). A prime other than three dividing
+\(B\) divides \(r\), \(s\) or \(r-s\). In these three cases \(A\) reduces
+respectively to \(s^3,r^3\) or \(-r^3\), each nonzero modulo the prime.
+If \(3\mid A\), then \(r+s\equiv0\pmod3\). Coprimality gives
+\(3\nmid rs(r-s)\), so \(3\) occurs exactly once in \(B\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+It remains to prove (ii) implies (iii). By \eqref{fermat} and
+Lemma~\ref{transfer} the preceding lemma applies. Negate \(r,s\)
+together if necessary to make \(D>0\). Set \(X=-s,\ Y=r\). Then
+\[
+         X^3-3XY^2-Y^3=D\in\{1,3\}.
+\]
+These are the \(m=0\) equations in Hoshi's classification
+\cite[Theorem 1.5 and Table 1]{hoshi}. For the equation with right
+side one see also Tzanakis~\cite{tz}. Hoshi lists the solutions
+with \(XY(X+Y)\ne0\). Substitution on the three omitted lines gives
+\((0,-1),(1,0),(-1,1)\), all with \(D=1\).
+Converting the complete list back to \(r,s\) gives
+\[
+\begin{array}{c|ccc|r|r}
+ D &\multicolumn{3}{c|}{(r,s)} & A & t=A/D\\ \hline
+ 1 &(-1,0)&(0,-1)&(1,1)&-1&-1\\
+ 1 &(-3,-1)&(1,-2)&(2,3)&-19&-19\\
+ 3 &(-1,-2)&(-1,1)&(2,1)&3&1
+\end{array}
+\]
+The last row gives the excluded cube \(a=0\). In the first two rows
+\(1-t^3\) equals \(2\) and \(6860\), respectively.
+\end{proof}
+
+\paragraph{An independent check on the table.}
+The Lean proof starts with the forms
+\[
+ F=X^3-3XY^2-Y^3,\quad H=X^2+XY+Y^2,\quad
+ G=X^3+6X^2Y+3XY^2-Y^3 .
+\]
+Then \(G^2+3F^2=4H^3\). For \(F=3\) this gives
+\[
+              (9+G)^3+(9-G)^3=(6H)^3.
+\]
+Since \(H>0\), Fermat's last theorem for exponent three forces
+\(G=\pm9\) and \(H=3\). For \(F=1\) the calculation in
+\texttt{CubicRadicals.lean} solves \(G^2+3=4H^3\) by descent in
+\(\Z[\sqrt[3]{6}]\) and a quartic order, giving \(H=1\) or \(7\).
+In both cases \(3\max(X^2,Y^2)\le4H\), so the final enumeration
+only needs \(-3\le X,Y\le3\).
+
+\section{Rational radicands}
+
+The denominator restriction explains the short list in the integral
+case. Without it the same two forms give a family.
+
+\begin{proposition}
+Let \(r,s\in\Q\), \(D\ne0\), and \(t=A/D\notin\{0,1\}\) with the
+forms above. Then \(a=1-t^3\) is a rational noncube satisfying (ii).
+Infinitely many distinct \(a\) occur.
+\end{proposition}
+\begin{proof}
+If \(a\) were a rational cube, clearing denominators in \(w^3+t^3=1\)
+would contradict Fermat's last theorem for exponent three.
+Now \(t+(1+t)\omega=(r+s\omega)^3/D\), so Lemma~\ref{transfer}
+gives (ii). With \(s=1\), the rational function \(A/D\) takes the
+distinct values \(-1,-19\) at \(r=1,-3\). A nonconstant rational
+function has finite fibres, so removing its poles and the two
+excluded values leaves infinitely many values of \(t\), hence of \(a\).
+\end{proof}
+
+For example, \((r,s)=(1,3)\) gives \(A=1\), \(D=-19\), hence
+\[
+                 t=-\frac1{19},\qquad a=\frac{6860}{6859}.
+\]
+This radicand generates the same field as \(6860\), since its cube
+root is \(\sqrt[3]{6860}/19\). The proposition counts radicands.
+Distinct radicands need not give distinct fields.
+
+\paragraph{Formal verification.}
+The Lean proof of Theorem~\ref{main} is in
+\texttt{CubicRadicals.lean}. The theorem \texttt{rational\_multiple}
+proves the equivalence of (i) and (iii), and \texttt{classification}
+proves the equivalence of (ii) and (iii). The rational family and
+its infinitude are proved in \texttt{CubicDescent.lean}.
+
+\section*{AI use statement}
+We used nulltakt to develop the descent and construct the Lean proofs.
+Lean~4 checked the integer classification, the list of Thue solutions
+and the infinite rational family. We used generative models to search
+the literature, prepare the Lean files for publication and draft and
+revise the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{hoshi} A. Hoshi,
+\href{https://arxiv.org/abs/0810.3374}{On correspondence between solutions
+of a family of cubic Thue equations and isomorphism classes of the
+simplest cubic fields}, arXiv:0810.3374v4 (2011).
+\bibitem{tz} N. Tzanakis,
+\href{https://doi.org/10.1016/0022-314X(84)90053-2}{The Diophantine equation
+\(x^3-3xy^2-y^3=1\) and related equations},
+\emph{J. Number Theory} \textbf{18} (1984), 192--205.
+\end{thebibliography}
+\end{document}

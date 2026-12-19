@@ -27,3 +27,11 @@ Erdős Problem #432 · 18 December 2026
 A bound for representations divisible by a given modulus yields an $O(X/\log X)$ bound for composite-sum pairs and a linear large-sieve bound for all pairs.
 
 [Read the PDF](erdos-432/coprime-sumsets.pdf) · [TeX](erdos-432/coprime-sumsets.tex) · [Lean](erdos-432/CoprimeSumsets.lean) · [Verify](erdos-432/README.md#verification)
+
+### [Rational Multiples of Cubes in Pure Cubic Fields](cubic-radicals/)
+
+19 December 2026
+
+For a noncube integer $a$, the element $1-\sqrt[3]{a}$ is a rational multiple of a cube in $\mathbb Q(\sqrt[3]{a})$ exactly when $a=2$ or $a=6860$.
+
+[Read the PDF](cubic-radicals/cubic-radicals.pdf) · [TeX](cubic-radicals/cubic-radicals.tex) · [Lean](cubic-radicals/CubicRadicals.lean) · [Verify](cubic-radicals/README.md#verification)
