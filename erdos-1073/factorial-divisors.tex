@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,xcolor}
+\definecolor{sea}{HTML}{076967}
+\usepackage[pdfusetitle,colorlinks,urlcolor=sea,citecolor=sea,linkcolor=sea]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\ordcount}{\Omega}
+\title{Composite Divisors of \texorpdfstring{\textit{n}!+1}{n!+1}}
+\author{Nulltakt}
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(A(X)\) count the distinct composite integers below \(X\) that divide
+\(n!+1\) for some \(n\). We prove \(A(X)\ll X/\log X\), improving the
+preprint bound \(X/\sqrt{\log X\,\log\log X}\). Among powerful
+integers, the count is \(O(\sqrt X/\log X)\). The argument bounds divisors
+of a general sequence with controlled growth and a lower bound on each
+prime factor in terms of the index. The estimates are elementary, and
+Lean verifies the three bounds.
+\end{abstract}
+
+\section{Introduction}
+
+By Wilson's theorem, every prime \(p\) divides \((p-1)!+1\).
+Hardy and Subbarao \cite[Problem F, p.~557]{hardy} record a question of
+Erd\H{o}s asking whether \(A(X)=X^{o(1)}\). The question is catalogued as
+Erd\H{o}s Problem \#1073 \cite{erdos}. Jain \cite[Theorem~3.1]{jain}
+proved \(A(X)\ll X/\sqrt{\log X\,\log\log X}\) and enumerated the
+composite divisors up to \(10^{12}\). The first bound below saves a
+factor of \(\sqrt{\log X/\log\log X}\) over that estimate. The
+\(X^{o(1)}\) question remains open.
+
+An integer is \emph{powerful} if every prime that divides it occurs to
+exponent at least two. Write \(A_{\mathrm{pow}}(X)\) for the number of
+powerful composite integers counted by \(A(X)\).
+
+\begin{theorem}\label{thm:factorial}
+As \(X\) tends to infinity,
+\[
+ A(X)\ll \frac{X}{\log X},
+ \qquad
+ A_{\mathrm{pow}}(X)\ll \frac{\sqrt X}{\log X}.
+\]
+The implied constants are absolute.
+\end{theorem}
+
+The argument groups divisors \(u\) by the number of their prime
+factors, counted with multiplicity. A small prime factor bounds the
+index \(n\) and hence limits the number of candidates. If all prime
+factors are large, counting one of the factors by the Chebyshev bound
+supplies \(1/\log X\). A weighted reciprocal sum over the remaining
+factors makes these estimates summable.
+
+\section{A uniform divisor bound}
+
+All logarithms are natural unless the base is specified. We use
+\(\Omega(u)\) for the number of prime factors of \(u\) counted with
+multiplicity, with \(\Omega(1)=0\).
+
+\begin{theorem}\label{thm:general}
+Let \(a\ge 0\) and \(b\ge 1\) be integers, and let \((m_n)_{n\ge 0}\)
+be a sequence of nonnegative integers. Let \(\mathcal{D}(X)\) consist
+of integers \(1<u\le X\) for which there is an \(n\ge 0\) satisfying
+\[
+ 1\le m_n\le 2^{(n+2)^a},\qquad
+ u\mid m_n,\qquad
+ n+2\le p^b \quad\text{for every prime } p\mid u.
+\]
+With \(s=2b(a+2)\), put \(C_{a,b}=7(2+2(16s)^{33}33!)\). For \(X\ge2\),
+\[
+ |\mathcal{D}(X)|\le C_{a,b}\frac{X}{\log X}.
+\]
+\end{theorem}
+
+\begin{lemma}\label{lem:prime-bounds}
+For \(t\ge 1\), \(\vartheta(t)=\sum_{p\le t}\log p\le 3t\).
+For \(X\ge 2\) and \(r\ge 2\),
+\[
+ \prod_{X^{1/r}<p\le X}\left(1-\frac{4}{3p}\right)^{-1}
+ \le (2r)^{32}.
+\]
+Here and below \(p\) in a sum or product ranges over primes.
+\end{lemma}
+
+\begin{proof}
+For an integer \(m\ge 2\), the primes in \((\lceil m/2\rceil,m]\)
+divide \(\binom{m}{\lfloor m/2\rfloor}\). Thus
+\(\vartheta(m)-\vartheta(\lceil m/2\rceil)\le m\log 2\).
+Since \(\lfloor m/2\rfloor\ge m/3\), induction gives
+\(\vartheta(m)\le 3m\). Replacing a real argument by its floor gives the
+first claim.
+
+For \(U\ge 2\), the primes in \([\sqrt U,U]\) contribute at least
+\(\lfloor U/p\rfloor\log p\) each to \(\log(\lfloor U\rfloor!)\).
+On this range \(\lfloor U/p\rfloor\ge U/(2p)\) and
+\(\log p\ge \tfrac12\log U\). Since
+\(\log(\lfloor U\rfloor!)\le U\log U\), it follows that
+\(\sum_{\sqrt U\le p\le U}1/p\le 4\). If \(U<2\), the range contains
+no primes. Splitting \((X^{1/r},X]\) among the intervals
+\((X^{1/2^j},X^{1/2^{j-1}}]\) for \(1\le j\le J=\lceil\log_2 r\rceil\)
+gives \(\sum_{X^{1/r}<p\le X}1/p\le 4J\). Finally,
+\[
+ -\log\!\left(1-\frac{4}{3p}\right)
+ \le \frac{4}{3p-4}\le \frac4p.
+\]
+The product is at most \(e^{16J}\le (2r)^{32}\), using
+\(J\le \log(2r)/\log 2\) and \(\log 2\ge 1/2\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Fix \(k=\Omega(u)\ge 1\) and put \(r=sk\). First count the \(u\) with a
+prime factor \(p\le X^{1/r}\). Each such \(u\) has a witness \(n\) with
+\[
+ n+2\le p^b\le Y,\qquad Y=X^{1/[2(a+2)k]}.
+\]
+There are at most \(Y\) possible indices. For a fixed index,
+\(2^{\Omega(m_n)}\le m_n\) bounds the number of available primes by
+\((n+2)^a\). A divisor \(u\) with \(\Omega(u)=k\) can be formed from
+an ordered \(k\)-tuple of these primes. The count is therefore at most
+\(Y^{ak+1}\). If the class is nonempty then \(Y\ge 2\), so
+\[
+ Y^{ak+1}\le 2^{-k}Y^{(a+2)k}
+ =2^{-k}\sqrt X
+ \le 2(1/2)^k\frac{X}{\log X}.
+\]
+
+Now suppose every prime factor of \(u\) exceeds \(X^{1/r}\). Write
+\(u=dp\) with \(p\) prime and \(\Omega(d)=k-1\). For each such \(d\),
+the number of eligible \(p\le X/d\) is at most
+\[
+ \frac{r}{\log X}\vartheta(X/d)
+ \le \frac{3rX}{d\log X},
+\]
+since each eligible \(p\) contributes more than \((\log X)/r\) to
+\(\vartheta(X/d)\). Here \(d\le X\), including \(d=1\) when \(k=1\).
+The geometric series for each prime give
+\[
+ \sum_{\substack{\Omega(d)=k-1\\
+             p\mid d\ \Rightarrow\ X^{1/r}<p\le X}}\frac1d
+ \le (3/4)^{k-1}
+     \prod_{X^{1/r}<p\le X}\left(1-\frac4{3p}\right)^{-1}.
+\]
+The sum includes all such \(d\), so it bounds the sum restricted to
+\(d\le X\). Lemma~\ref{lem:prime-bounds} now bounds this class by
+\[
+ 4r(2r)^{32}(3/4)^k\frac X{\log X}.
+\]
+The exponential series gives \(k^{33}\le 8^{33}33!e^{k/8}\), and
+\(e^{1/8}\le 8/7\). Substituting \(r=sk\), the last bound is at most
+\(2(16s)^{33}33!(6/7)^k X/\log X\). Since
+\((1/2)^k\le (6/7)^k\) and \(\sum_{k\ge1}(6/7)^k\le 7\), summing the
+two estimates proves the claim.
+\end{proof}
+
+\section{Factorials and powerful divisors}
+
+\begin{proof}[Proof of Theorem~\ref{thm:factorial}]
+Apply Theorem~\ref{thm:general} with \(a=b=2\) and \(m_n=n!+1\).
+For \(n\ge1\), \(n!+1\le 2n^n\le 2^{n^2+1}\le 2^{(n+2)^2}\).
+The size bound also holds for \(n=0\). Every prime divisor \(p\) of
+\(n!+1\) satisfies \(p>n\), so \(p^2\ge n+2\). The theorem bounds
+all divisors \(1<u\le X\) of the sequence, giving the first claim.
+
+A powerful \(u\) has a unique decomposition \(u=v^2w^3\) with \(w\)
+squarefree. For each prime exponent in \(u\), put the prime in \(w\)
+exactly when the exponent is odd. An odd exponent is at least three,
+so the remaining exponent is even and nonnegative. Here \(v\mid u\).
+If \(u<X\), then \(w\le X^{1/3}\) and
+\[
+ v\le \frac{\sqrt X}{w^{3/2}}\le Z,
+ \qquad Z=\frac{\sqrt X}{w^{5/4}}\ge X^{1/12}.
+\]
+For fixed \(w\), apply the divisor bound at \(Y=\lfloor Z\rfloor+1\)
+to \(v>1\). Including \(v=1\) costs at most \(Y/\log Y\).
+Since \(Y\le 2Z\) and \(\log Y\ge (\log X)/12\), the count for this
+\(w\) is at most
+\[
+ 24(C_{2,2}+1)\frac{\sqrt X}{w^{5/4}\log X}.
+\]
+Summing over \(w\) gives the second claim, with constant
+\(24(C_{2,2}+1)\zeta(5/4)\).
+\end{proof}
+
+Theorem~\ref{thm:general} also applies to sequences of factorial-scale
+growth. For fixed \(M,c>0\), suppose \(m_n\le n^{Mn}\) for all
+sufficiently large \(n\) and each prime factor of the divisor being
+counted is at least \(cn\). Then \(a=b=2\) works for all sufficiently
+large \(n\). Each initial positive \(m_n\) contributes finitely many
+additional divisors.
+
+\paragraph{Formal verification.}
+The accompanying \texttt{FactorialDivisors.lean} proves the uniform
+counting bound with the same constant for integral \(X\), the
+\(n!+1\) bound, and the powerful divisor bound. Floors or ceilings
+pass from integral cutoffs to the real asymptotic statements.
+
+\section*{AI use statement}
+We used nulltakt to develop the mathematical arguments and construct the Lean proofs of the bounds in this paper. Lean~4 checked the three bounds, and nulltakt recorded the verification results. We also used generative models to search the literature and to draft and revise the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{hardy}
+G.~E. Hardy and M.~V. Subbarao.
+A modified problem of Pillai and some related questions.
+\emph{American Mathematical Monthly} 109(6) (2002), 554--559.
+\href{https://doi.org/10.2307/2695445}{doi:10.2307/2695445}.
+
+\bibitem{erdos}
+Erd\H{o}s Problems.
+\href{https://www.erdosproblems.com/1073}{Problem \#1073}.
+
+\bibitem{jain}
+B. Jain.
+Composite divisors of \(n!+1\): elementary bounds, a complete list up to
+\(10^{12}\), and a heuristic for Erd\H{o}s Problem \#1073.
+Preprint, 13 December 2026.
+\href{https://aixiv.online/abs/2612.04324}{aiXiv:2612.04324}.
+\end{thebibliography}
+\end{document}

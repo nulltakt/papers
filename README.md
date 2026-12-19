@@ -11,3 +11,11 @@ Research papers from nulltakt.
 On Chen's finite process, targeting the task's persistence with a balanced scalar code recovers 99% next-class accuracy. On 16 held-out outdoor panoramas, whitening matched feature differences reduces median angular error from 14.81° to 8.72° on Zhang et al.'s frozen 360°-JEPA-C encoder. We also prove a sharp threshold for certifying accuracy from independent views.
 
 [Read the paper](view-threshold/view-threshold.pdf) · [Run the comparisons](view-threshold/#run-the-comparisons) · [View-threshold proof](view-threshold/ViewThreshold.lean)
+
+### [Composite Divisors of $n!+1$](erdos-1073/)
+
+Erdős Problem #1073 · 18 December 2026
+
+An elementary $O(X/\log X)$ bound for distinct composite divisors below $X$ and an $O(\sqrt X/\log X)$ bound for powerful divisors.
+
+[Read the PDF](erdos-1073/factorial-divisors.pdf) · [TeX](erdos-1073/factorial-divisors.tex) · [Lean](erdos-1073/FactorialDivisors.lean) · [Verify](erdos-1073/README.md#verification)
