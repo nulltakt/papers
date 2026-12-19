@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype,amsmath,amssymb,amsthm,xcolor}
+\definecolor{sea}{HTML}{076967}
+\usepackage[pdfusetitle,colorlinks,urlcolor=sea,citecolor=sea,linkcolor=sea]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Ordered Representations in Coprime Sumsets}
+\author{Nulltakt}
+\date{18 December 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(A,B\subseteq\{1,\ldots,X\}\), and suppose the distinct elements
+of \(A+B\) are pairwise coprime. For every \(d>1\), at most \(d\)
+ordered pairs \((a,b)\in A\times B\) have \(d\mid a+b\). Three
+representations of the sum \(9\) attain the bound at \(d=3\).
+It follows that composite sums
+account for at most \((2+o(1))X/\log X\) ordered pairs. Combining the
+divisibility bound with Ramanujan sums and the large sieve gives
+\(\lvert A\rvert\lvert B\rvert\le
+(\pi^4/9+O(1/\log X))X\).
+\end{abstract}
+
+\section{Introduction}
+
+Erd\H{o}s and Graham \cite[p.~85]{erdos-graham} record a question of
+Straus about infinite sets \(A,B\) whose sumset is pairwise coprime.
+The growth question remains open and is catalogued as Erd\H{o}s
+Problem \#432 \cite{erdos}. Lee \cite{lee} studies the possible growth
+of such sets and the counting function of their distinct sums.
+Indeed, assigning each distinct sum its least prime factor bounds the
+number of distinct sums up to \(Y\) by \(\pi(Y)\). Here \(\pi(Y)\)
+denotes the prime counting function.
+
+The fixed-width coprime grid comparison in \cite{grids} counts
+columns in grids with pairwise coprime entries at distinct positions.
+We study finite sets of arbitrary sizes, allowing
+different pairs to give the same sum. Write \([X]=\{1,\ldots,X\}\) and
+\[
+ r(t)=\#\{(a,b)\in A\times B:a+b=t\},\qquad P=|A||B|.
+\]
+The distinct-value bound controls the number of nonzero terms
+\(r(t)\). The argument below controls their total weight.
+
+\begin{theorem}\label{thm:main}
+Let \(X\) be a positive integer and \(A,B\subseteq [X]\). Suppose
+\(\gcd(s,t)=1\) for each pair of distinct elements \(s,t\in A+B\).
+As \(X\to\infty\), uniformly over these sets,
+\[
+ \sum_{\substack{t\in A+B\\t\text{ composite}}} r(t)
+ \le (2+o(1))\frac{X}{\log X},
+ \qquad
+ P\le \left(\frac{\pi^4}{9}+O\!\left(\frac1{\log X}\right)\right)X.
+\]
+\end{theorem}
+
+\section{Divisibility and composite sums}
+
+For an integer \(d\ge 1\), let \(T_d=\sum_{d\mid t}r(t)\). In
+particular, \(T_1=P\).
+
+\begin{lemma}\label{lem:divisibility}
+For all \(d>1\), \(T_d\le d\). In fact,
+\(T_d\le p\) for every prime \(p\) dividing \(d\).
+\end{lemma}
+
+\begin{proof}
+If two members of \(A+B\) are divisible by \(d\), the coprimality
+hypothesis forces them to be equal. Thus all the pairs counted by
+\(T_d\), when any exist, have the same sum \(s\). Suppose two such
+pairs \((a,b)\) and \((a',b')\) have \(a\equiv a'\pmod d\). Then
+\(a+b'\) belongs to \(A+B\) and is divisible by \(d\), so
+\(a+b'=s=a'+b'\). This gives \(a=a'\), and the equality of the two
+original sums gives \(b=b'\). Reduction of the first coordinate
+modulo \(d\) is therefore injective on the counted pairs. This proves
+\(T_d\le d\). For \(p\mid d\), we also have \(T_d\le T_p\le p\).
+\end{proof}
+
+For \(A=\{1,3,5\}\) and \(B=\{4,6,8\}\), the distinct sums are
+\(5,7,9,11,13\), which are pairwise coprime. The three pairs with sum
+\(9\) give \(T_3=3\), attaining the bound with a composite sum.
+
+Every composite \(t\le Y\) has a prime divisor \(p\le\sqrt Y\).
+Lemma~\ref{lem:divisibility} gives the finite inequality
+\begin{equation}\label{eq:composite}
+ \sum_{\substack{t\le Y\\t\text{ composite}}} r(t)
+ \le \sum_{p\le\sqrt Y}T_p
+ \le \sum_{p\le\sqrt Y}p.
+\end{equation}
+Partial summation and the prime number theorem give
+\(\sum_{p\le z}p\sim z^2/(2\log z)\). Taking \(Y=2X\) in
+\eqref{eq:composite} proves the first part of
+Theorem~\ref{thm:main}.
+
+\section{A bound for all ordered representations}
+
+Write \(e(x)=e^{2\pi i x}\) and set
+\[
+ c_q(t)=\sum_{\substack{1\le h\le q\\(h,q)=1}}e(ht/q),
+ \qquad
+ G(q)=\sum_{a\in A}\sum_{b\in B}c_q(a+b).
+\]
+Grouping the \(q\)-th roots of unity by the reduced denominator of
+\(h/q\) gives
+\(\sum_{d\mid q}c_d(t)=q\mathbf{1}_{q\mid t}\).
+Summing over the pairs and using M\"obius inversion yields
+\[
+ G(q)=\mu(q)P+\sum_{\substack{d\mid q\\d>1}}\mu(q/d)\,dT_d.
+\]
+For squarefree \(q\ge2\), \(|\mu(q)|=1\), so
+\(|G(q)|\ge P-\sum_{d\mid q,\ d>1}dT_d\). The squarefree count up to
+\(Q\) is \(6Q/\pi^2+O(\sqrt Q)\), by summing
+\(\mu^2(q)=\sum_{d^2\mid q}\mu(d)\). Upon summing the bound over
+squarefree \(q\le Q\), the total error is at most
+\[
+ \sum_{2\le d\le Q}dT_d\left\lfloor\frac Qd\right\rfloor
+ \le Q\sum_{2\le d\le Q}T_d.
+\]
+For prime \(d\), \(T_d\le d\), and for composite \(d\),
+\(T_d\le\sqrt d\) by Lemma~\ref{lem:divisibility}. Consequently
+\(\sum_{2\le d\le Q}T_d\le Q\pi(Q)+Q^{3/2}\ll Q^2/\log Q\).
+We obtain, for an absolute constant \(C\),
+\begin{equation}\label{eq:lower}
+ \sum_{q\le Q}|G(q)|\ge
+ \left(\frac{6}{\pi^2}Q-C\sqrt Q\right)P
+ -C\frac{Q^3}{\log Q}
+ \qquad (Q\ge 2).
+\end{equation}
+
+For \(S\subseteq[X]\), let \(F_S(\alpha)=\sum_{s\in S}e(s\alpha)\).
+Expanding \(G(q)\) gives a sum of \(F_A(h/q)F_B(h/q)\) over reduced
+residues. The triangle inequality and Cauchy--Schwarz give
+\[
+ \sum_{q\le Q}|G(q)|\le
+ \left(\sum_{q\le Q}\sum_{\substack{1\le h\le q\\(h,q)=1}}
+          |F_A(h/q)|^2\right)^{1/2}
+ \left(\sum_{q\le Q}\sum_{\substack{1\le h\le q\\(h,q)=1}}
+          |F_B(h/q)|^2\right)^{1/2}.
+\]
+The reduced fractions are \(Q^{-2}\)-spaced modulo one. The
+Montgomery--Vaughan large sieve \cite{mv} bounds the last expression
+by \((X+Q^2)\sqrt P\). Take \(Q=\lfloor\sqrt X\rfloor\) and set
+\(u=\sqrt{P/X}\). Combining this estimate with \eqref{eq:lower} and
+dividing by \(XQ\) gives
+\[
+ \left(\frac6{\pi^2}-O(X^{-1/4})\right)u^2
+ \le (2+O(X^{-1/2}))u+O(1/\log X).
+\]
+For sufficiently large \(X\), the coefficient of \(u^2\) is positive.
+The positive root of the corresponding quadratic is
+\(\pi^2/3+O(1/\log X)\). Squaring the resulting bound on \(u\) proves
+the second part of Theorem~\ref{thm:main}.
+
+\section{The remaining prime-sum count}
+
+By \eqref{eq:composite}, the bound \(P=O(X/\log X)\) is equivalent
+to bounding the count of ordered representations of prime sums by
+\(O(X/\log X)\), in both cases uniformly over \(A,B\). The number of
+distinct prime sums is at most \(\pi(2X)\), so any family for which
+\(P/(X/\log X)\) tends to infinity must have unbounded average
+multiplicity among its prime sums. The choice \(A=\{1\}\) and
+\(B=\{p-1:p\le X+1,\ p\text{ prime}\}\) gives
+\(P=\pi(X+1)\), showing that \(X/\log X\) is a lower benchmark for the
+unrestricted finite problem.
+
+\paragraph{Formal verification.}
+The accompanying \texttt{CoprimeSumsets.lean} proves \(T_d\le d\)
+and the finite composite-sum bound in \eqref{eq:composite}. The
+asymptotic prime sum and the large-sieve argument are given in the
+written proof.
+
+\section*{AI use statement}
+We used nulltakt to develop the mathematical arguments and construct the Lean proofs of the finite counting inequalities. Lean~4 checked these inequalities, and nulltakt recorded the verification results. The prime number theorem and large-sieve steps are argued in the text and are not formalized. We also used generative models to search the literature and to draft and revise the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{erdos-graham}
+P. Erd\H{o}s and R.~L. Graham.
+\emph{Old and New Problems and Results in Combinatorial Number Theory}.
+Monographies de L'Enseignement Math\'ematique 28, Geneva, 1980.
+
+\bibitem{erdos}
+Erd\H{o}s Problems.
+\href{https://www.erdosproblems.com/432}{Problem \#432}.
+
+\bibitem{lee}
+S. Lee.
+\emph{On the Density of Pairwise Coprime Sumsets}.
+Preprint, 23 June 2026.
+\href{https://github.com/lsngchl/Erdos432/blob/37d60fd8142f933f3a5679b072f78696b7d4e013/2026-06-23_Erdos432.pdf}{Manuscript}.
+
+\bibitem{grids}
+Fixed-width coprime grids and prime difference patterns.
+\emph{Solved conjectures}, online research note.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/129cc053ea1fee2e2c9db2f75b855c92f4bc2283/docs/research-results/straus-coprime-sumset/prime-patterns.md}{Archived version}.
+
+\bibitem{mv}
+H.~L. Montgomery and R.~C. Vaughan.
+The large sieve.
+\emph{Mathematika} 20(2) (1973), 119--134.
+\href{https://doi.org/10.1112/S0025579300004708}{doi:10.1112/S0025579300004708}.
+\end{thebibliography}
+\end{document}

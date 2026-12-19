@@ -1,5 +1,5 @@
 name = "nulltakt_papers"
-defaultTargets = ["FactorialDivisors"]
+defaultTargets = ["FactorialDivisors", "CoprimeSumsets"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,7 @@ rev = "v4.36.0"
 [[lean_lib]]
 name = "FactorialDivisors"
 srcDir = "erdos-1073"
+
+[[lean_lib]]
+name = "CoprimeSumsets"
+srcDir = "erdos-432"
