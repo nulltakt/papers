@@ -1,5 +1,5 @@
 name = "nulltakt_papers"
-defaultTargets = ["FactorialDivisors", "CoprimeSumsets", "CubicRadicals"]
+defaultTargets = ["FactorialDivisors", "CoprimeSumsets", "CubicRadicals", "SquarefreeUnits"]
 
 [[require]]
 name = "mathlib"
@@ -18,3 +18,7 @@ srcDir = "erdos-432"
 name = "CubicRadicals"
 srcDir = "cubic-radicals"
 roots = ["CubicDescent", "CubicRadicals"]
+
+[[lean_lib]]
+name = "SquarefreeUnits"
+srcDir = "squarefree-units"
